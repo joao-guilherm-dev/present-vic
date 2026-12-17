@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Lenda do Servidor Perdido</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Fraunces:ital,wght@0,600;1,500&display=swap');
+
+  :root{
+    --bg-deep:      #0b0f16;
+    --bg-panel:     #121826;
+    --bg-panel-2:   #17202e;
+    --line:         #26314480;
+    --amber:        #e8a860;
+    --amber-dim:    #b98650;
+    --cyan:         #6fd3d0;
+    --rose:         #e0899e;
+    --text-hi:      #eef1f6;
+    --text-lo:      #93a0b4;
+    --ok:           #7fd88a;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, #1c2434 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 110%, #1a2130 0%, transparent 50%),
+      var(--bg-deep);
+    color:var(--text-hi);
+    font-family:'Space Grotesk', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+    overflow-x:hidden;
+  }
+
+  /* subtle scanline / crt atmosphere on the whole stage */
+  .stage{
+    position:relative;
+    width:100%;
+    max-width:760px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.02) inset;
+    overflow:hidden;
+  }
+  .stage::before{
+    content:"";
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(
+      to bottom, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 1px,
+      transparent 1px, transparent 3px
+    );
+    pointer-events:none;
+    mix-blend-mode:overlay;
+  }
+
+  /* top bar: acts as the "signature" element — a mini server status readout */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 20px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-panel-2);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    color:var(--text-lo);
+  }
+  .topbar .dot{
+    display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:var(--ok); margin-right:6px;
+    box-shadow:0 0 8px var(--ok);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .status-readout{ display:flex; gap:18px; align-items:center; }
+  .hearts{ letter-spacing:2px; color:var(--rose); }
+  .bar-wrap{ display:flex; align-items:center; gap:8px; }
+  .bar{
+    width:80px; height:6px; border-radius:3px; background:#0007;
+    overflow:hidden; border:1px solid var(--line);
+  }
+  .bar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--cyan), var(--amber));
+    transition:width .5s ease;
+  }
+
+  /* scene title / eyebrow */
+  .scene-head{
+    padding:26px 32px 0 32px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber-dim);
+    margin-bottom:6px;
+  }
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:26px;
+    margin:0 0 4px 0;
+    color:var(--text-hi);
+  }
+
+  /* dialogue area */
+  .scene-body{
+    padding:18px 32px 8px 32px;
+    min-height:170px;
+  }
+  .speaker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.05em;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:12px;
+  }
+  .speaker.joao{ color:var(--cyan); background:#6fd3d01a; border:1px solid #6fd3d040; }
+  .speaker.esposa{ color:var(--rose); background:#e0899e1a; border:1px solid #e0899e40; }
+  .speaker.narrador{ color:var(--text-lo); background:#93a0b414; border:1px solid #93a0b430; }
+
+  .avatar{
+    width:8px; height:8px; border-radius:50%;
+    background:currentColor;
+  }
+
+  p.line{
+    font-size:16.5px;
+    line-height:1.65;
+    color:var(--text-hi);
+    margin:0 0 14px 0;
+    min-height:1.65em;
+  }
+  p.line .cursor{
+    display:inline-block; width:8px; height:1.1em; background:var(--amber);
+    margin-left:2px; vertical-align:text-bottom;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* choices */
+  .choices{
+    display:flex; flex-direction:column; gap:10px;
+    padding:6px 32px 30px 32px;
+  }
+  button.choice{
+    text-align:left;
+    background:var(--bg-panel-2);
+    border:1px solid var(--line);
+    color:var(--text-hi);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14.5px;
+    padding:13px 16px;
+    border-radius:9px;
+    cursor:pointer;
+    transition:border-color .15s ease, transform .1s ease, background .15s ease;
+    position:relative;
+  }
+  button.choice::before{
+    content:"›";
+    color:var(--amber);
+    margin-right:10px;
+    font-weight:700;
+  }
+  button.choice:hover{
+    border-color:var(--amber-dim);
+    background:#1a2333;
+    transform:translateX(2px);
+  }
+  button.choice:focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:2px;
+  }
+  button.choice:disabled{ opacity:.4; cursor:default; transform:none; }
+
+  .continue-row{
+    padding:6px 32px 30px 32px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  button.next{
+    background:var(--amber);
+    color:#1a1200;
+    border:none;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.04em;
+    padding:11px 20px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:filter .15s ease, transform .1s ease;
+  }
+  button.next:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+
+  .inventory-line{
+    padding:0 32px 18px 32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-lo);
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:#0d1420;
+    padding:3px 9px;
+    border-radius:6px;
+  }
+
+  .name-input-row{
+    display:flex; gap:10px; padding:4px 32px 30px 32px;
+  }
+  .name-input-row input{
+    flex:1;
+    background:#0d1420;
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text-hi);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14.5px;
+    padding:11px 14px;
+  }
+  .name-input-row input:focus{ outline:2px solid var(--cyan); outline-offset:1px; }
+
+  .end-banner{
+    margin:0 32px 24px 32px;
+    padding:16px 18px;
+    border-radius:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:.03em;
+  }
+  .end-gold{ background:#e8a86022; border:1px solid #e8a86055; color:var(--amber); }
+  .end-silver{ background:#93a0b422; border:1px solid #93a0b455; color:var(--text-lo); }
+  .end-bronze{ background:#e0899e22; border:1px solid #e0899e55; color:var(--rose); }
+
+  footer.credit{
+    padding:14px 32px 24px 32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:#4a566b;
+    border-top:1px solid var(--line);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .topbar .dot{ animation:none; }
+    p.line .cursor{ animation:none; }
+  }
+
+  @media (max-width:520px){
+    .scene-head, .scene-body, .choices, .continue-row, .inventory-line, .name-input-row, footer.credit{
+      padding-left:20px; padding-right:20px;
+    }
+    h1.title{ font-size:21px; }
+  }
+
+  /* ---- novos elementos dinâmicos ---- */
+
+  .stage{
+    background-image:
+      radial-gradient(500px circle at var(--mx,50%) var(--my,-20%), #6fd3d012, transparent 60%);
+  }
+
+  .clock{
+    font-variant-numeric: tabular-nums;
+    color:var(--text-lo);
+  }
+
+  .sound-toggle{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-lo);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    border-radius:6px;
+    padding:4px 8px;
+    cursor:pointer;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .sound-toggle:hover{ border-color:var(--amber-dim); color:var(--text-hi); }
+  .sound-toggle.on{ color:var(--amber); border-color:var(--amber-dim); }
+
+  .progress-dots{
+    display:flex; gap:6px; padding:14px 32px 0 32px;
+  }
+  .progress-dots .pd{
+    flex:1; height:3px; border-radius:2px; background:#26314480;
+    transition:background .4s ease;
+  }
+  .progress-dots .pd.done{ background:var(--cyan); }
+  .progress-dots .pd.active{ background:var(--amber); }
+
+  .log-ticker{
+    position:absolute; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    opacity:.05;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    line-height:1.6;
+    white-space:pre;
+    padding:8px 12px;
+    color:var(--cyan);
+    z-index:0;
+  }
+
+  .stage > *:not(.log-ticker){ position:relative; z-index:1; }
+
+  .stage.shake{ animation:shake .32s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(5px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(3px); }
+  }
+
+  .flash-red::before{
+    background:
+      repeating-linear-gradient(
+        to bottom, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 1px,
+        transparent 1px, transparent 3px
+      ),
+      radial-gradient(circle at 50% 0%, #ff3b3b33, transparent 60%);
+    transition:background 1.2s ease;
+  }
+
+  .heart-pop{ animation:heartpop .35s ease; }
+  @keyframes heartpop{ 0%{ transform:scale(1);} 40%{ transform:scale(1.35);} 100%{ transform:scale(1);} }
+
+  .confetti-piece{
+    position:absolute; top:-10px; width:7px; height:12px; z-index:5;
+    opacity:.9; pointer-events:none;
+    animation:confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall{
+    to{ transform: translateY(420px) rotate(540deg); opacity:0; }
+  }
+
+  .skip-hint{
+    position:absolute; bottom:6px; right:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; color:#4a566b;
+    opacity:0; transition:opacity .3s ease;
+    z-index:1;
+  }
+  .scene-body:hover .skip-hint{ opacity:1; }
+</style>
+</head>
+<body>
+
+<div class="stage" role="application" aria-label="A Lenda do Servidor Perdido - jogo de aventura em texto">
+  <div class="log-ticker" id="log-ticker" aria-hidden="true"></div>
+
+  <div class="topbar">
+    <div><span class="dot"></span>SERVIDOR-PRINCIPAL — <span id="status-word">OFFLINE</span> · <span class="clock" id="clock">23:47</span></div>
+    <div class="status-readout">
+      <button class="sound-toggle" id="sound-toggle" type="button" title="ativar som de digitação">🔈 som</button>
+      <span class="hearts" id="hearts">❤️❤️❤️</span>
+      <div class="bar-wrap">
+        <span>estabilidade</span>
+        <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-dots" id="progress-dots">
+    <div class="pd"></div><div class="pd"></div><div class="pd"></div><div class="pd"></div>
+  </div>
+
+  <div class="scene-head">
+    <div class="eyebrow" id="eyebrow">terça-feira · 23:47</div>
+    <h1 class="title" id="scene-title">A Lenda do Servidor Perdido</h1>
+  </div>
+
+  <div class="scene-body" id="scene-body">
+    <!-- linhas de diálogo injetadas via JS -->
+  </div>
+  <div class="skip-hint">clique para pular a digitação</div>
+
+  <div class="inventory-line" id="inventory-line"></div>
+
+  <div id="interactive-area">
+    <!-- escolhas, botão continuar ou campo de nome -->
+  </div>
+
+  <footer class="credit">feito em python? não dessa vez — html + css + js, um arquivo só, sem instalar nada.</footer>
+</div>
+
+<script>
+/* ============================================================
+   ESTADO DO JOGO
+   ============================================================ */
+const state = {
+  nomeEsposa: "Victoria",
+  energia: 3,
+  confianca: 0,
+  inventario: [],
+  step: 0,
+  scene: 0,
+  soundOn: false,
+};
+
+const MAX_CONFIANCA = 9;
+const SCENE_NAMES = ["Abertura", "Sala de guerra", "Investigação", "Confronto"];
+
+/* ============================================================
+   ÁUDIO — bipe curtinho de digitação (Web Audio, sem arquivos)
+   ============================================================ */
+let audioCtx = null;
+function beep(){
+  if(!state.soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.value = 720 + Math.random()*140;
+    gain.gain.value = 0.02;
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.02);
+  }catch(e){ /* áudio indisponível, segue o jogo */ }
+}
+
+document.getElementById("sound-toggle").addEventListener("click", ()=>{
+  state.soundOn = !state.soundOn;
+  const btn = document.getElementById("sound-toggle");
+  btn.textContent = state.soundOn ? "🔊 som" : "🔈 som";
+  btn.classList.toggle("on", state.soundOn);
+  if(state.soundOn){ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }
+});
+
+/* ---- glow que segue o cursor ---- */
+document.querySelector(".stage").addEventListener("mousemove", (e)=>{
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", ((e.clientX-r.left)/r.width*100)+"%");
+  e.currentTarget.style.setProperty("--my", ((e.clientY-r.top)/r.height*100)+"%");
+});
+
+/* ---- relógio narrativo ---- */
+function setClock(hhmm){
+  document.getElementById("clock").textContent = hhmm;
+}
+
+/* ---- tremida de tela + flash vermelho, pra sustos ---- */
+function shakeScreen(){
+  const stage = document.querySelector(".stage");
+  stage.classList.add("shake", "flash-red");
+  setTimeout(()=>stage.classList.remove("shake"), 340);
+  setTimeout(()=>stage.classList.remove("flash-red"), 1400);
+}
+
+/* ---- dots de progresso ---- */
+function updateProgress(){
+  const dots = document.querySelectorAll("#progress-dots .pd");
+  dots.forEach((d,i)=>{
+    d.classList.toggle("done", i < state.scene);
+    d.classList.toggle("active", i === state.scene);
+  });
+}
+
+/* ---- log ticker decorativo no fundo do stage ---- */
+const FAKE_LOGS = [
+  "auth.fail  svc-account  attempts=47",
+  "cron  backup.sh  exit=0",
+  "net  conn refused  10.44.2.19:443",
+  "disk  /var  usage=88%",
+  "sshd  session opened  user=deploy",
+  "watchdog  ping  latency=812ms",
+  "queue  jobs pending=132",
+  "cache  miss ratio=0.61",
+];
+(function logTicker(){
+  const el = document.getElementById("log-ticker");
+  let lines = [];
+  setInterval(()=>{
+    const l = FAKE_LOGS[Math.floor(Math.random()*FAKE_LOGS.length)];
+    const ts = new Date().toISOString().slice(11,19);
+    lines.push(`[${ts}] ${l}`);
+    if(lines.length > 40) lines.shift();
+    el.textContent = lines.join("\n");
+  }, 700);
+})();
+
+/* ---- confete simples pro final de ouro ---- */
+function spawnConfetti(){
+  const stage = document.querySelector(".stage");
+  const colors = ["#e8a860","#6fd3d0","#e0899e","#7fd88a"];
+  for(let i=0;i<40;i++){
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = Math.random()*100 + "%";
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (1.4 + Math.random()*1.2) + "s";
+    p.style.animationDelay = (Math.random()*0.6) + "s";
+    stage.appendChild(p);
+    setTimeout(()=>p.remove(), 3200);
+  }
+}
+
+/* ============================================================
+   ROTEIRO
+   Cada "step" é um objeto que sabe renderizar a si mesmo.
+   ============================================================ */
+
+let fastForward = false;
+document.getElementById("scene-body").addEventListener("click", ()=>{ fastForward = true; });
+
+function typeLine(el, text, speed = 14){
+  fastForward = false;
+  return new Promise(resolve=>{
+    el.innerHTML = "";
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    let i = 0;
+    const tick = () => {
+      if(fastForward){
+        el.textContent = text;
+        cursor.remove();
+        resolve();
+        return;
+      }
+      if(i < text.length){
+        el.textContent = text.slice(0, i+1);
+        el.appendChild(cursor);
+        if(text[i] !== " ") beep();
+        i++;
+        setTimeout(tick, speed);
+      } else {
+        cursor.remove();
+        resolve();
+      }
+    };
+    tick();
+  });
+}
+
+function speakerTag(who){
+  const map = {
+    joao: {label:"João Guilherme", cls:"joao"},
+    esposa: {label: state.nomeEsposa, cls:"esposa"},
+    narrador: {label:"—", cls:"narrador"},
+  };
+  const m = map[who];
+  const span = document.createElement("span");
+  span.className = "speaker " + m.cls;
+  span.innerHTML = `<span class="avatar"></span>${m.label}`;
+  return span;
+}
+
+async function renderLines(lines){
+  const body = document.getElementById("scene-body");
+  body.innerHTML = "";
+  for(const [who, text] of lines){
+    const wrap = document.createElement("div");
+    wrap.appendChild(speakerTag(who));
+    const p = document.createElement("p");
+    p.className = "line";
+    wrap.appendChild(p);
+    body.appendChild(wrap);
+    await typeLine(p, text.replace("{esposa}", state.nomeEsposa));
+  }
+}
+
+function updateHUD(){
+  const heartsEl = document.getElementById("hearts");
+  heartsEl.textContent = "❤️".repeat(Math.max(state.energia,0)) + "🖤".repeat(Math.max(3-state.energia,0));
+  heartsEl.classList.remove("heart-pop");
+  void heartsEl.offsetWidth; // reinicia a animação
+  heartsEl.classList.add("heart-pop");
+  document.getElementById("bar-fill").style.width = Math.min(100, (state.confianca/MAX_CONFIANCA)*100) + "%";
+  document.getElementById("status-word").textContent = state.confianca >= MAX_CONFIANCA ? "RECUPERANDO" : "OFFLINE";
+  const invLine = document.getElementById("inventory-line");
+  invLine.innerHTML = "";
+  state.inventario.forEach(item=>{
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = item;
+    invLine.appendChild(chip);
+  });
+  updateProgress();
+}
+
+function addItem(item){
+  state.inventario.push(item);
+  updateHUD();
+}
+
+function setHead(eyebrow, title){
+  document.getElementById("eyebrow").textContent = eyebrow;
+  document.getElementById("scene-title").textContent = title;
+}
+
+function showContinue(onClick, label="Continuar"){
+  const area = document.getElementById("interactive-area");
+  area.innerHTML = "";
+  const row = document.createElement("div");
+  row.className = "continue-row";
+  const btn = document.createElement("button");
+  btn.className = "next";
+  btn.textContent = label + "  →";
+  btn.onclick = onClick;
+  row.appendChild(btn);
+  area.appendChild(row);
+}
+
+function showChoices(options){
+  // options: [{label, onClick}]
+  const area = document.getElementById("interactive-area");
+  area.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "choices";
+  options.forEach((opt,idx)=>{
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = opt.label;
+    btn.title = "atalho: tecla " + (idx+1);
+    btn.onclick = () => {
+      [...wrap.children].forEach(b=>b.disabled = true);
+      opt.onClick();
+    };
+    wrap.appendChild(btn);
+  });
+  area.appendChild(wrap);
+}
+
+/* ---- atalhos de teclado: números escolhem, Enter continua ---- */
+document.addEventListener("keydown", (e)=>{
+  const area = document.getElementById("interactive-area");
+  if(/^[1-9]$/.test(e.key)){
+    const buttons = area.querySelectorAll(".choice:not(:disabled)");
+    const btn = buttons[parseInt(e.key,10)-1];
+    if(btn) btn.click();
+  } else if(e.key === "Enter"){
+    const nextBtn = area.querySelector("button.next");
+    if(nextBtn) nextBtn.click();
+  }
+});
+
+/* ============================================================
+   CENAS
+   ============================================================ */
+
+async function cenaIntro(){
+  state.scene = 0;
+  updateProgress();
+  setClock("23:47");
+  setHead("terça-feira · 23:47", "A Lenda do Servidor Perdido");
+  await renderLines([
+    ["narrador", "São 23h47 de uma terça-feira em São Luís."],
+    ["narrador", "João Guilherme está prestes a fechar o notebook quando o celular vibra."],
+    ["narrador", "Mensagem urgente: O SERVIDOR PRINCIPAL CAIU. NINGUÉM CONSEGUE ACESSAR NADA."],
+  ]);
+  shakeScreen();
+  await renderLines([
+    ["esposa", "Bora resolver isso juntos. De novo."],
+  ]);
+  showContinue(cenaSalaDeGuerra, "Levantar do sofá");
+}
+
+async function cenaSalaDeGuerra(){
+  state.scene = 1;
+  updateProgress();
+  setClock("23:52");
+  setHead("cena 1 · quartel-general improvisado", "A sala de estar vira sala de guerra");
+  await renderLines([
+    ["narrador", "Vocês transformam a mesa de centro em centro de comando: notebook, celular, um caderno e um café já frio."],
+    ["narrador", "O que vocês fazem primeiro?"],
+  ]);
+  showChoices([
+    {
+      label:"Verificar os logs do servidor remotamente",
+      onClick: async ()=>{
+        await renderLines([
+          ["joao", "Abro o terminal. Uma cachoeira de erros rola pela tela."],
+          ["narrador", "Entre os erros, um padrão chama atenção: falhas de autenticação em massa."],
+        ]);
+        addItem("log_suspeito.txt");
+        state.confianca += 1;
+        showContinue(cenaInvestigacao);
+      }
+    },
+    {
+      label:"Pedir um café novo enquanto João investiga",
+      onClick: async ()=>{
+        await renderLines([
+          ["esposa", "Volto com dois cafés e observo a tela por cima do seu ombro."],
+          ["esposa", "Isso aí não parece só um servidor cansado. Parece ataque."],
+          ["narrador", "A intuição dela acende um alerta que João quase ignorou."],
+        ]);
+        addItem("café estratégico");
+        state.energia = Math.min(3, state.energia+1);
+        state.confianca += 1;
+        showContinue(cenaInvestigacao);
+      }
+    },
+    {
+      label:"Ligar direto pro suporte N1 da hospedagem",
+      onClick: async ()=>{
+        await renderLines([
+          ["narrador", "A ligação cai na fila de espera. Música de elevador. Muita música de elevador."],
+          ["esposa", "Enquanto isso, deixa eu dar uma olhada."],
+          ["narrador", "Ela aponta pra um horário estranho nos logs de acesso."],
+        ]);
+        addItem("pista do horário");
+        state.confianca += 1;
+        showContinue(cenaInvestigacao);
+      }
+    },
+  ]);
+}
+
+async function cenaInvestigacao(){
+  state.scene = 2;
+  updateProgress();
+  setClock("00:14");
+  setHead("cena 2 · o rastro nos logs", "Investigação");
+  await renderLines([
+    ["narrador", "Duas telas, quatro mãos, um objetivo: entender o que derrubou o servidor."],
+    ["narrador", "Por onde vocês seguem?"],
+  ]);
+  showChoices([
+    {
+      label:"Analisar logins vindos de um IP nunca visto antes",
+      onClick: async ()=>{
+        await renderLines([
+          ["narrador", "O IP pertence a uma faixa fora do padrão da empresa."],
+          ["joao", "Alguém tentou força bruta numa conta de serviço. Quase conseguiu."],
+        ]);
+        shakeScreen();
+        addItem("IP suspeito");
+        state.confianca += 2;
+        showContinue(cenaConfronto);
+      }
+    },
+    {
+      label:"Checar se algum script seu rodou fora de hora",
+      onClick: async ()=>{
+        await renderLines([
+          ["joao", "Reviso meus próprios scripts de automação — as ferramentas do meu portfólio."],
+          ["narrador", "Não foi ele. Mas o exercício confirma: os scripts estão limpos, o problema é externo."],
+        ]);
+        state.confianca += 1;
+        showContinue(cenaConfronto);
+      }
+    },
+    {
+      label:"Deixar {esposa} revisar as mudanças recentes",
+      onClick: async ()=>{
+        await renderLines([
+          ["esposa", "Achei uma mudança de configuração feita às 3h da manhã."],
+          ["esposa", "Alguém mexeu aqui e ninguém do time estava de plantão nesse horário."],
+        ]);
+        addItem("registro da madrugada");
+        state.confianca += 2;
+        showContinue(cenaConfronto);
+      }
+    },
+  ]);
+}
+
+async function cenaConfronto(){
+  state.scene = 3;
+  updateProgress();
+  setClock("00:41");
+  setHead("cena 3 · hora da decisão", "Confronto com o problema");
+  if(state.confianca >= 4){
+    await renderLines([
+      ["narrador", "Com as pistas reunidas, o quadro fica claro: uma conta de serviço comprometida abriu a porta,"],
+      ["narrador", "e uma alteração mal feita na madrugada derrubou o serviço por completo."],
+    ]);
+  } else {
+    await renderLines([
+      ["narrador", "As pistas ainda estão soltas, mas o tempo urge. Vocês vão precisar confiar no instinto."],
+    ]);
+  }
+  await renderLines([["narrador", "Como vocês agem para resolver de vez?"]]);
+
+  const temCafe = state.inventario.includes("café estratégico");
+
+  showChoices([
+    {
+      label:"Revogar a conta comprometida e rotacionar credenciais",
+      onClick: async ()=>{
+        await renderLines([
+          ["narrador", "A conta comprometida é revogada. Um problema a menos —"],
+          ["narrador", "mas a configuração da madrugada continua quebrada."],
+        ]);
+        state.confianca += 1;
+        showContinue(cenaFinal);
+      }
+    },
+    {
+      label:"Reverter a configuração e reiniciar com cautela",
+      onClick: async ()=>{
+        await renderLines([
+          ["narrador", "A configuração volta ao normal e o serviço reinicia."],
+          ["narrador", "Só que a conta suspeita continua ativa, esperando a próxima chance."],
+        ]);
+        state.confianca += 1;
+        showContinue(cenaFinal);
+      }
+    },
+    {
+      label:"Fazer as duas coisas, dividindo as tarefas",
+      onClick: async ()=>{
+        if(temCafe){
+          await renderLines([
+            ["joao", "Cuido da rotação de credenciais."],
+            ["esposa", "Eu reverto a configuração."],
+            ["narrador", "Trabalhando em paralelo, cortam o tempo de resposta pela metade."],
+          ]);
+          state.confianca += 3;
+        } else {
+          await renderLines([
+            ["narrador", "Vocês tentam fazer tudo ao mesmo tempo, mas sem fôlego extra,"],
+            ["narrador", "a atenção se divide demais e um passo acaba atrasado."],
+          ]);
+          state.confianca += 1;
+          state.energia = Math.max(0, state.energia-1);
+        }
+        showContinue(cenaFinal);
+      }
+    },
+  ]);
+}
+
+async function cenaFinal(){
+  state.scene = 4;
+  updateProgress();
+  setHead("desfecho", "O sol quase nasce em São Luís");
+  const area = document.getElementById("interactive-area");
+  area.innerHTML = "";
+
+  let banner, linhas, faixa;
+
+  if(state.confianca >= 7){
+    faixa = "end-gold";
+    banner = "🏆 FINAL: HERÓIS DA MADRUGADA";
+    setClock("04:12");
+    linhas = [
+      ["narrador", "Às 4h12, o painel de monitoramento volta a ficar verde por completo."],
+      ["narrador", "Servidor no ar. Ataque contido. Credenciais trocadas. Configuração corrigida."],
+      ["joao", "A gente devia colocar isso no currículo: dupla de resposta a incidentes."],
+      ["esposa", "Só se o próximo incidente for às 10h da manhã."],
+    ];
+  } else if(state.confianca >= 4){
+    faixa = "end-silver";
+    banner = "🥈 FINAL: MISSÃO CUMPRIDA (COM ALGUNS CAFÉS DE SOBRA)";
+    setClock("05:30");
+    linhas = [
+      ["narrador", "O servidor volta a funcionar pouco antes do amanhecer, com alguns sustos pelo caminho."],
+      ["narrador", "Vocês se abraçam no sofá, cansados mas satisfeitos."],
+    ];
+  } else {
+    faixa = "end-bronze";
+    banner = "🥉 FINAL: SOBREVIVERAM PARA CONTAR A HISTÓRIA";
+    setClock("06:15");
+    linhas = [
+      ["narrador", "O servidor volta ao ar, mas só depois do sol nascer — e de uma ligação constrangedora ao suporte N2."],
+      ["esposa", "Pelo menos não precisamos identificar nenhuma planta no meio disso."],
+    ];
+  }
+
+  document.getElementById("status-word").textContent = "ONLINE";
+  await renderLines(linhas);
+
+  const bannerEl = document.createElement("div");
+  bannerEl.className = "end-banner " + faixa;
+  bannerEl.textContent = banner;
+  document.getElementById("scene-body").appendChild(bannerEl);
+  if(faixa === "end-gold"){ spawnConfetti(); }
+
+  const row = document.createElement("div");
+  row.className = "continue-row";
+  const btn = document.createElement("button");
+  btn.className = "next";
+  btn.textContent = "Jogar de novo  ↺";
+  btn.onclick = ()=>{
+    state.energia = 3;
+    state.confianca = 0;
+    state.inventario = [];
+    state.scene = 0;
+    document.getElementById("status-word").textContent = "OFFLINE";
+    updateHUD();
+    cenaIntro();
+  };
+  row.appendChild(btn);
+  area.appendChild(row);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+updateHUD();
+cenaIntro();
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c152934f-6d67-4242-a8c4-60158541c5ee
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0716" />
+  <title>Para você 💜</title>
+
+  <!-- Fontes: Cormorant Garamond (títulos) + Plus Jakarta Sans (textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-locked">
+
+  <!-- Fundo: céu estrelado + partículas (canvas leve, 60fps) -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- ===================================================== 1. TELA DE ENTRADA -->
+  <div id="intro" class="intro" role="dialog" aria-label="Boas-vindas">
+    <div class="intro__glow" aria-hidden="true"></div>
+    <div class="intro__content">
+      <p class="eyebrow" data-intro-eyebrow></p>
+      <h1 class="intro__title">Para você,<br /><em data-nome></em></h1>
+      <button class="btn-gold" id="introBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        <span data-intro-btn></span>
+      </button>
+      <p class="intro__hint">🎧 Aumente o som</p>
+    </div>
+  </div>
+
+  <main id="site" aria-hidden="true">
+
+    <!-- ===================================================== 3. HERO + CONTADOR -->
+    <section class="hero" id="inicio">
+      <div class="hero__photo" aria-hidden="true"><img id="heroImg" alt="" /></div>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__content container">
+        <p class="eyebrow hero__anim" data-nomes></p>
+        <h2 class="hero__title hero__anim"><span data-nome></span></h2>
+        <p class="hero__phrase hero__anim" data-hero-frase></p>
+
+        <p class="counter__label hero__anim" data-hero-rotulo></p>
+        <div class="counter hero__anim" id="counter">
+          <div class="counter__item glass"><span class="counter__num" data-unit="anos">0</span><span class="counter__unit">anos</span></div>
+          <div class="counter__item glass"><span class="counter__num" data-unit="meses">0</span><span class="counter__unit">meses</span></div>
+          <div class="counter__item glass"><span class="counter__num" data-unit="dias">0</span><span class="counter__unit">dias</span></div>
+          <div class="counter__item glass"><span class="counter__num" data-unit="horas">0</span><span class="counter__unit">horas</span></div>
+          <div class="counter__item glass"><span class="counter__num" data-unit="minutos">0</span><span class="counter__unit">min</span></div>
+          <div class="counter__item glass"><span class="counter__num" data-unit="segundos">0</span><span class="counter__unit">seg</span></div>
+        </div>
+        <p class="counter__since hero__anim" data-desde></p>
+      </div>
+
+      <a href="#galeria" class="scroll-cue hero__anim" aria-label="Rolar para a galeria">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- ===================================================== 5. GALERIA POLAROID -->
+    <section class="section" id="galeria">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow">Capítulo I</p>
+          <h2 class="section__title">Nossa <em>galeria</em></h2>
+          <p class="section__sub">Toque em uma foto para ver a lembrança</p>
+        </header>
+        <div class="gallery" id="gallery"><!-- gerado via JS --></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== NÓS DOIS (animação) -->
+    <section class="section" id="nos">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow">Capítulo II</p>
+          <h2 class="section__title">Nós dois, <em>assim</em></h2>
+          <p class="section__sub">do jeitinho que a gente é</p>
+        </header>
+
+        <div class="scene" data-reveal>
+          <svg id="nosSvg" viewBox="0 0 400 420" role="img" aria-label="Animação: dois bonequinhos, ele de cabelo cacheado e ela de franja, se encontram, dão as mãos, ele entrega um buquê e eles se abraçam">
+            <defs>
+              <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2a1748"/><stop offset="0.6" stop-color="#160d2b"/><stop offset="1" stop-color="#0b0716"/>
+              </linearGradient>
+              <pattern id="nStripes" width="6" height="10" patternUnits="userSpaceOnUse">
+                <rect width="6" height="10" fill="#f3ead9"/><rect width="2.6" height="10" fill="#6b4433"/>
+              </pattern>
+              <mask id="nMoon"><circle cx="0" cy="0" r="24" fill="#fff"/><circle cx="10" cy="-7" r="21" fill="#000"/></mask>
+              <path id="nHeart" d="M0 6 C-8 0 -12 -6 -6 -10 C-3 -12 0 -10 0 -7 C0 -10 3 -12 6 -10 C12 -6 8 0 0 6Z"/>
+            </defs>
+
+            <rect width="400" height="420" fill="url(#nSky)"/>
+            <g id="nStars"></g>
+            <g transform="translate(322 78)"><circle r="24" fill="#f6dfae" mask="url(#nMoon)"/></g>
+
+            <!-- coração grande (aparece no abraço) -->
+            <g transform="translate(200 215)">
+              <path id="nBigHeart" d="M0 42 C-56 0 -84 -42 -42 -70 C-21 -84 0 -70 0 -49 C0 -70 21 -84 42 -70 C84 -42 56 0 0 42Z" fill="#f08aa0" opacity="0"/>
+            </g>
+
+            <path d="M0 336 Q200 312 400 336 V420 H0Z" fill="#1d1236"/>
+            <path d="M0 352 Q200 330 400 352 V420 H0Z" fill="#150c28"/>
+
+            <!-- ============ ELE (cabelo cacheado, camiseta preta) ============ -->
+            <g id="nEle" transform="translate(170 330)">
+              <g class="n-bob">
+                <g class="n-legL"><rect x="-12" y="-30" width="9" height="30" rx="4.5" fill="#2e2b3b"/><ellipse cx="-7.5" cy="-1" rx="7" ry="4" fill="#0f0d14"/></g>
+                <g class="n-legR"><rect x="3" y="-30" width="9" height="30" rx="4.5" fill="#2e2b3b"/><ellipse cx="7.5" cy="-1" rx="7" ry="4" fill="#0f0d14"/></g>
+                <g class="n-armBack"><rect x="-26" y="-72" width="9" height="32" rx="4.5" fill="#dfa47e"/></g>
+                <rect x="-21" y="-78" width="42" height="50" rx="16" fill="#18151f"/>
+                <rect x="-12" y="-63" width="24" height="4" rx="2" fill="#b23a48"/>
+                <rect x="-8" y="-56" width="16" height="2.5" rx="1.2" fill="#e8e0f0" opacity=".7"/>
+                <g class="n-armFront"><rect x="17" y="-72" width="9" height="32" rx="4.5" fill="#dfa47e"/></g>
+                <g class="n-head">
+                  <circle cx="-29" cy="-105" r="6" fill="#dfa47e"/><circle cx="29" cy="-105" r="6" fill="#dfa47e"/>
+                  <circle cx="0" cy="-107" r="30" fill="#dfa47e"/>
+                  <g fill="#2b1d16">
+                    <circle cx="-27" cy="-117" r="10"/><circle cx="-21" cy="-130" r="11"/><circle cx="-9" cy="-139" r="11"/>
+                    <circle cx="4" cy="-141" r="11"/><circle cx="16" cy="-137" r="11"/><circle cx="26" cy="-127" r="10"/>
+                    <circle cx="29" cy="-115" r="8"/><circle cx="-15" cy="-126" r="9"/><circle cx="-2" cy="-129" r="9"/>
+                    <circle cx="11" cy="-127" r="9"/><circle cx="-6" cy="-122" r="5"/><circle cx="6" cy="-121" r="5"/>
+                  </g>
+                  <g class="n-eyes" fill="#2b1d16">
+                    <ellipse cx="-10" cy="-103" rx="3.4" ry="4.2"/><ellipse cx="10" cy="-103" rx="3.4" ry="4.2"/>
+                    <circle cx="-9" cy="-104.5" r="1.1" fill="#fff"/><circle cx="11" cy="-104.5" r="1.1" fill="#fff"/>
+                  </g>
+                  <g class="n-happy" fill="none" stroke="#2b1d16" stroke-width="2.4" stroke-linecap="round" opacity="0">
+                    <path d="M-14 -102 Q-10 -107 -6 -102"/><path d="M6 -102 Q10 -107 14 -102"/>
+                  </g>
+                  <g class="n-blush" fill="#f08aa0" opacity=".3"><ellipse cx="-18" cy="-94" rx="6" ry="3.5"/><ellipse cx="18" cy="-94" rx="6" ry="3.5"/></g>
+                  <path d="M-6 -92 Q0 -86 6 -92" fill="none" stroke="#5a2a2a" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- ============ ELA (franja, sardas, blusa listrada) ============ -->
+            <g id="nEla" transform="translate(232 330)">
+              <g transform="scale(0.94)"><g class="n-bob">
+                <path d="M-34 -108 C-42 -72 -38 -50 -26 -40 L26 -40 C38 -50 42 -72 34 -108 C30 -144 -30 -144 -34 -108Z" fill="#24161c"/>
+                <g class="n-legL"><rect x="-12" y="-30" width="9" height="30" rx="4.5" fill="#efe6d6"/><ellipse cx="-7.5" cy="-1" rx="7" ry="4" fill="#1a1418"/></g>
+                <g class="n-legR"><rect x="3" y="-30" width="9" height="30" rx="4.5" fill="#efe6d6"/><ellipse cx="7.5" cy="-1" rx="7" ry="4" fill="#1a1418"/></g>
+                <g class="n-armBack"><rect x="17" y="-71" width="9" height="31" rx="4.5" fill="#ebb994"/></g>
+                <rect x="-20" y="-77" width="40" height="48" rx="15" fill="url(#nStripes)"/>
+                <g class="n-armFront"><rect x="-26" y="-71" width="9" height="31" rx="4.5" fill="#ebb994"/></g>
+                <g class="n-head">
+                  <circle cx="0" cy="-106" r="29" fill="#ebb994"/>
+                  <path d="M-31 -110 C-30 -140 30 -140 31 -110 L25 -114 L19 -108 L12 -115 L5 -109 L-2 -115 L-9 -109 L-16 -115 L-23 -109 Z" fill="#24161c"/>
+                  <path d="M-31 -110 C-35 -96 -33 -86 -29 -80 L-25 -96 Z M31 -110 C35 -96 33 -86 29 -80 L25 -96 Z" fill="#24161c"/>
+                  <g class="n-eyes" fill="#24161c">
+                    <ellipse cx="-10" cy="-100" rx="3.4" ry="4.2"/><ellipse cx="10" cy="-100" rx="3.4" ry="4.2"/>
+                    <path d="M-13 -103 L-17 -105.5" stroke="#24161c" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M13 -103 L17 -105.5" stroke="#24161c" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="-9" cy="-101.5" r="1.1" fill="#fff"/><circle cx="11" cy="-101.5" r="1.1" fill="#fff"/>
+                  </g>
+                  <g class="n-happy" fill="none" stroke="#24161c" stroke-width="2.4" stroke-linecap="round" opacity="0">
+                    <path d="M-14 -99 Q-10 -104 -6 -99"/><path d="M6 -99 Q10 -104 14 -99"/>
+                  </g>
+                  <g fill="#b97a5a" opacity=".8">
+                    <circle cx="-15" cy="-93" r=".9"/><circle cx="-12" cy="-91" r=".9"/><circle cx="-17" cy="-90" r=".9"/>
+                    <circle cx="15" cy="-93" r=".9"/><circle cx="12" cy="-91" r=".9"/><circle cx="17" cy="-90" r=".9"/>
+                  </g>
+                  <g class="n-blush" fill="#f08aa0" opacity=".3"><ellipse cx="-18" cy="-92" rx="6" ry="3.5"/><ellipse cx="18" cy="-92" rx="6" ry="3.5"/></g>
+                  <path d="M-6 -89 Q0 -83 6 -89" fill="none" stroke="#9a3b45" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+              </g></g>
+            </g>
+
+            <!-- buquê -->
+            <g id="nBouquet" transform="translate(200 268)" opacity="0">
+              <path d="M-9 4 L9 4 L3 30 L-3 30 Z" fill="#f1b6c8"/>
+              <path d="M-4 4 L-7 -6 M0 4 L0 -8 M4 4 L7 -6" stroke="#5d8a4e" stroke-width="2"/>
+              <circle cx="-8" cy="-9" r="6" fill="#f7c6d4"/><circle cx="8" cy="-9" r="6" fill="#f7c6d4"/>
+              <circle cx="0" cy="-13" r="6.5" fill="#fff4f7"/><circle cx="-3" cy="-4" r="5" fill="#fff"/><circle cx="4" cy="-4" r="5" fill="#f2a4bb"/>
+              <circle cx="0" cy="-13" r="1.8" fill="#e9c47c"/><circle cx="-8" cy="-9" r="1.5" fill="#e9c47c"/><circle cx="8" cy="-9" r="1.5" fill="#e9c47c"/>
+            </g>
+
+            <g id="nFx"></g>
+
+            <text id="nText" x="200" y="392" text-anchor="middle" opacity="0" fill="#f6dfae" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="23">Minha Princesa &amp; João Guilherme</text>
+          </svg>
+        </div>
+        <div class="scene__actions">
+          <button class="btn-ghost" id="nosReplay" type="button">↺ Ver de novo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6. CARTA + MOTIVOS -->
+    <section class="section" id="carta">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow">Capítulo III</p>
+          <h2 class="section__title">Uma carta <em>pra você</em></h2>
+          <p class="section__sub">Toque no envelope</p>
+        </header>
+
+        <div class="envelope-wrap" data-reveal>
+          <button class="envelope" id="envelope" type="button" aria-expanded="false" aria-label="Abrir a carta">
+            <span class="envelope__back"></span>
+            <span class="letter" aria-hidden="true">
+              <span class="letter__peek">Para <em data-nome></em></span>
+              <span class="letter__lines"></span>
+            </span>
+            <span class="envelope__front"></span>
+            <span class="envelope__flap"></span>
+            <span class="envelope__seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Conteúdo da carta (aparece quando o envelope abre) -->
+        <article class="letter-card" id="letterCard" aria-hidden="true">
+          <div class="letter-card__paper">
+            <p class="letter-card__greeting" data-carta-saudacao></p>
+            <div class="letter-card__body" id="letterBody"></div>
+            <p class="letter-card__sign"><span data-carta-assinatura></span><br /><em data-seu-nome></em></p>
+          </div>
+        </article>
+
+        <header class="section__head section__head--sm" data-reveal>
+          <h3 class="section__title section__title--sm">Motivos pelos quais <em>te amo</em></h3>
+          <p class="section__sub">Toque nos cartões</p>
+        </header>
+        <div class="reasons" id="reasons"><!-- gerado via JS --></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7. SURPRESA FINAL -->
+    <section class="section finale" id="final">
+      <div class="container finale__inner" data-reveal>
+        <p class="eyebrow" data-final-chamada></p>
+        <button class="btn-gold btn-gold--big" id="finalBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+          <span data-final-botao></span>
+        </button>
+      </div>
+      <footer class="footer">Feito com 💜 por <span data-seu-nome></span></footer>
+    </section>
+  </main>
+
+  <!-- Mensagem final (modal) -->
+  <div class="final-modal" id="finalModal" role="dialog" aria-modal="true" aria-labelledby="finalTitle" hidden>
+    <div class="final-modal__card glass">
+      <p class="eyebrow" data-nome></p>
+      <h2 class="final-modal__title" id="finalTitle" data-final-titulo></h2>
+      <p class="final-modal__text" data-final-mensagem></p>
+      <button class="btn-ghost" id="finalClose" type="button">Fechar 💜</button>
+    </div>
+  </div>
+
+  <!-- Canvas da chuva de corações -->
+  <canvas id="hearts" aria-hidden="true"></canvas>
+
+  <!-- ===================================================== 2. PLAYER DE MÚSICA -->
+  <aside class="player glass" id="player" aria-label="Player de música">
+    <div class="player__bar">
+      <div class="player__cover" id="playerCover" aria-hidden="true"><span></span></div>
+      <div class="player__meta">
+        <p class="player__title" id="playerTitle">—</p>
+        <p class="player__artist" id="playerArtist">—</p>
+      </div>
+      <button class="player__btn player__btn--main" id="playBtn" type="button" aria-label="Tocar">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+      </button>
+      <button class="player__btn" id="expandBtn" type="button" aria-label="Mostrar faixas" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="player__progress" id="progress" role="slider" aria-label="Progresso da música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="player__progress-fill" id="progressFill"></div>
+    </div>
+    <div class="player__panel" id="playerPanel">
+      <div class="player__times"><span id="timeCur">0:00</span><span id="timeDur">0:00</span></div>
+      <div class="player__controls">
+        <button class="player__btn" id="prevBtn" type="button" aria-label="Faixa anterior">
+          <svg viewBox="0 0 24 24"><path d="M7 6v12M18 6.5v11a.8.8 0 0 1-1.2.7L9.5 12.7a.8.8 0 0 1 0-1.4l7.3-5.5a.8.8 0 0 1 1.2.7z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="player__btn" id="nextBtn" type="button" aria-label="Próxima faixa">
+          <svg viewBox="0 0 24 24"><path d="M17 6v12M6 6.5v11a.8.8 0 0 0 1.2.7l7.3-5.5a.8.8 0 0 0 0-1.4L7.2 5.8A.8.8 0 0 0 6 6.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ol class="player__list" id="trackList"></ol>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bibliotecas de animação (GSAP + ScrollTrigger) -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+
+  <!-- Seu conteúdo (edite aqui!) e a lógica do site -->
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
